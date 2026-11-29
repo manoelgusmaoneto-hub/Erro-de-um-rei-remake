@@ -1,0 +1,25 @@
+name: Compilar o mod
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Achar o projeto
+        run: |
+          if ls *.zip >/dev/null 2>&1; then unzip -q -o *.zip; fi
+          d=$(dirname "$(find . -name build.gradle -not -path './.git/*' | head -1)")
+          echo "PROJ=$d" >> $GITHUB_ENV
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: 8.5
+      - run: gradle build
+        working-directory: ${{ env.PROJ }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: erro-de-um-rei-mod
+          path: ${{ env.PROJ }}/build/libs/*.jar
